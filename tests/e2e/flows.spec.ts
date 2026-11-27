@@ -19,10 +19,13 @@ test("search finds a lead and opens it", async ({ page }, info) => {
 
 test("keyboard shortcuts navigate (g p, ?)", async ({ page }, info) => {
   test.skip(isMobile(info) || info.project.name === "ipad", "keyboard shortcuts are a desktop feature");
-  await page.goto("/");
-  await page.keyboard.press("g");
-  await page.keyboard.press("p");
-  await expect(page).toHaveURL(/\/pipeline/);
+  await page.goto("/", { waitUntil: "networkidle" });
+  // retry until the page has hydrated and the shortcut listener is attached
+  await expect(async () => {
+    await page.keyboard.press("g");
+    await page.keyboard.press("p");
+    await expect(page).toHaveURL(/\/pipeline/, { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await page.keyboard.press("Shift+?");
   await expect(page.getByText("Keyboard shortcuts")).toBeVisible();
   await page.keyboard.press("Escape");

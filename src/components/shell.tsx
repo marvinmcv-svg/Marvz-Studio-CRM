@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { InstallApp, ThemeSwitch } from "./app-chrome";
+import { InstallApp, InstallBanner, ThemeSwitch } from "./app-chrome";
 import { AgentAvatar } from "./ui";
 
 type NavItem = { href: string; label: string; icon: ReactNode; key?: string; badge?: number; badgeTone?: "warn" | "bad" };
@@ -300,12 +300,14 @@ export function Shell({
         </header>
 
         {demo && (
-          <div className="flex items-center gap-2 border-b border-accent/20 bg-accent/[0.07] px-4 py-1.5 text-[12px] text-accent-2 md:px-8">
+          <div data-demo-banner className="flex items-center gap-2 border-b border-accent/20 bg-accent/[0.07] px-4 py-1.5 text-[12px] text-accent-2 md:px-8">
             <span className="size-1.5 rounded-full bg-accent-2" /> Demo mode · sample data, read-only.
           </div>
         )}
 
         <main className="min-w-0 flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">{children}</main>
+
+        <InstallBanner />
 
         {/* Mobile bottom nav */}
         <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line pb-[env(safe-area-inset-bottom)] md:hidden">

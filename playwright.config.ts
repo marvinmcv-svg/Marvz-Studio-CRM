@@ -17,6 +17,11 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "off",
     screenshot: "only-on-failure",
+    // the "Get the app" card would pop over phone tests; pwa.spec.ts tests it with a clean state
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: "squad-install-dismissed", value: String(4e12) }] }],
+    },
   },
   webServer: {
     command: `npx next start -p ${PORT}`,
