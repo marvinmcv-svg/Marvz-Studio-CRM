@@ -62,7 +62,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   return (
     <div className="flex min-h-[calc(100dvh-48px)] flex-col lg:flex-row">
       {/* Left: record */}
-      <aside className="border-b border-line lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r">
+      <aside className="flex flex-col border-b border-line lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="border-b border-line px-4 py-3">
           <Link href="/pipeline" className="btn-ghost -ml-2 h-7"><ArrowLeft size={14} /> Pipeline</Link>
         </div>
@@ -98,7 +98,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
           <Field label="Phone">{contact?.phone}</Field>
           <Field label="Website">{company.website ? <a className="inline-flex items-center gap-1 text-accent-2 hover:underline" href={`https://${company.website.replace(/^https?:\/\//, "")}`} target="_blank" rel="noreferrer">{company.website}<ExternalLink size={11} /></a> : null}</Field>
           <Field label="Instagram">{company.instagram}</Field>
-          <Field label="Channel">{lead.channel ? titleCase(lead.channel) : null}</Field>
+          <Field label="Channel">{lead.channel ? ({ whatsapp: "WhatsApp", email: "Email", instagram: "Instagram" } as Record<string, string>)[lead.channel] ?? titleCase(lead.channel) : null}</Field>
           <Field label="Languages">{lead.languages.length ? lead.languages.join(", ").toUpperCase() : null}</Field>
         </div>
         <LeadQualityPanel lead={lead} company={company} contact={contact ?? null} blockers={blockers} related={related}

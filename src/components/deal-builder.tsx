@@ -132,7 +132,7 @@ export function DealBuilder({ cat, leads, initialLead, demo, rushPercent, capaci
           <div>
             <div className="label">Delivery</div>
             <button onClick={() => setRush(!rush)} aria-pressed={rush} className={clsx("flex h-9 w-full items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-medium transition-colors", rush ? "border-amber-400/60 bg-amber-400/15 text-amber-300" : "border-line bg-panel-2 text-ink-2 hover:bg-panel-3")}>
-              <Zap size={13} /> Rush (+{rushPercent}%) {rush ? "on" : "off"}
+              <Zap size={13} /> {rush ? `Rush on · +${rushPercent}%` : `Rush delivery (+${rushPercent}%)`}
             </button>
           </div>
           <div>
