@@ -42,8 +42,8 @@ begin
   perform tests.eq((select market_code from public.leads
                     where id = (r->'results'->1->>'lead_id')::uuid), 'MX', 'bulk: market respected');
 end $$;
-select tests.expect_error($$select public.create_leads_bulk((select jsonb_agg(jsonb_build_object('business', 'Biz ' || g)) from generate_series(1, 101) g))$$,
-                          'chunks of 100');
+select tests.eq((public.create_leads_bulk((select jsonb_agg(jsonb_build_object('business', 'Biz ' || g, 'phone', '+1 555 01' || lpad(g::text, 5, '0')))
+                                             from generate_series(1, 250) g)))->>'total', '250', 'bulk: no cap on rows per call');
 select tests.expect_error($$select public.create_leads_bulk('{}'::jsonb)$$, 'must be a JSON array');
 reset role;
 

@@ -123,7 +123,7 @@ Never work around a refusal (e.g. by trying another function to force the same r
 | `marvin` | Admin (human) | everything; edits catalogue and team |
 | `top_g` | Coordinator (AI admin) | every function; cannot edit catalogue/team |
 | `hunter` | Lead finder | `create_lead`, `create_leads_bulk`, `update_lead`, `update_company_details`, `update_contact_details`, `set_lead_hold`, `link_leads`, `add_do_not_contact` + shared |
-| `jordan` | Outreach | `screen_lead`, `create_draft`, `submit_draft_batch`, `log_send`, `log_reply`, `update_lead`, `add_do_not_contact` + shared |
+| `jordan` | Outreach | `screen_lead`, `create_draft`, `create_drafts_bulk`, `submit_draft_batch`, `log_send`, `log_reply`, `update_lead`, `add_do_not_contact` + shared |
 | `quinn` | Closer | `add_discovery_note`, `create_deal`, `create_proposal`, `sign_deal`, `log_reply`, `update_lead`, `add_do_not_contact` + shared |
 | `dana` | Delivery | `create_scope`, `create_project`, `update_milestone`, `update_deliverable`, `record_payment`, `complete_project`, `record_testimonial`, `add_referral`, `start_care_plan`, `log_care_hours`, `add_lesson`, `update_lead`, `add_do_not_contact` + shared |
 | `marvin` only | owner checks | `set_manual_check`, `clear_lead_link`, `delete_lead` |
@@ -144,10 +144,12 @@ held ⇄ found → screened → draft_ready → approved → sent → replied �
 
 **Lead quality gates (apply to every agent, admins included):**
 * **Marvin's manual check** (`manual_check`: `PENDING` by default, `PASS`, `FAIL`) — only Marvin sets it.
-  `advance_stage` (except to `lost` / `do_not_contact` / `held`) and `create_draft` require **PASS**.
-* **Domain evidence** — `create_draft` refuses leads whose `domain_status` is `UNVERIFIED`
+  `advance_stage` (except to `lost` / `do_not_contact` / `held`) and `submit_draft_batch` require **PASS**.
+* **Domain evidence** — drafts for leads whose `domain_status` is `UNVERIFIED` can't be batched
   (verify it with a proof URL, or mark `NSC` = confirmed no site).
-* **Holds** — a lead or draft `on_hold` can't be drafted or batched until released (`set_lead_hold`, `set_draft_hold`).
+* **Holds** — a lead or draft `on_hold` can't be batched until released (`set_lead_hold`, `set_draft_hold`).
+* Drafts can always be **uploaded**: `create_draft` saves them and returns `warnings` for any gate above
+  that still has to clear before the draft can go into a batch.
 * **Frozen links** — leads linked as `duplicate` / `sister` / `rename` are frozen (no screening, drafting,
   batching or forward moves) until Marvin clears the link.
 * **Held stage** — parked / unverified leads live at `held`: stored and visible, checked for duplicates,
@@ -317,7 +319,7 @@ Results:
 `do_not_contact` → skip permanently.
 
 #### `create_leads_bulk(p_leads jsonb, p_force boolean = false, p_source_file text?, p_note text?)` — bulk upload
-Uploads **up to 100 leads in one call**. Each row goes through exactly the same checks as `create_lead`
+Uploads **any number of leads in one call** (no cap). Each row goes through exactly the same checks as `create_lead`
 (do-not-contact, duplicates — including against earlier rows in the same batch — logging). A bad row
 never stops the batch; it is reported with its error and the rest continue. Takes ~0.3 s per 100 leads.
 
@@ -383,12 +385,23 @@ Lead must be `found`/`screened`. Pass → `screened`; fail → `lost` (notes bec
 `p_fit_score` is 0–100. → `{ "status": "screened" | "lost", "lead_id": "…" }`
 
 #### `create_draft(p_lead_id uuid, p_body text, p_channel text?, p_subject text?, p_language text = 'es', p_personalisation text?, p_recipient text)`
-Writes a personalised message (status `ready`); moves `found`/`screened` leads to `draft_ready`.
+Any squad agent (Hunter, Jordan, Quinn, Dana, admins). Saves a personalised message (status `ready`); moves
+`found`/`screened` leads to `draft_ready` when the lead is cleared.
 **`p_recipient` is required**: the exact email, `@handle`, contact-form URL or phone it goes to (shown to
-Marvin at approval and locked once submitted). Refused when the recipient or lead is on the do-not-contact
-list, or when any quality gate fails (held / on hold / frozen / manual check not PASS / domain UNVERIFIED —
-the error lists every reason). Channel defaults to the lead's.
-→ `{ "status": "ready", "draft_id": "…", "recipient": "hola@…", "recipient_kind": "email" }`
+Marvin at approval and locked once submitted). Refused only when the recipient or lead is on the
+do-not-contact list, or the lead is `lost` / `do_not_contact`. If a quality gate is not clear yet (held / on
+hold / frozen / manual check not PASS / domain UNVERIFIED) the draft is **still saved**, with
+`batchable: false` and `warnings` listing what must clear before `submit_draft_batch`. Channel defaults to the lead's.
+→ `{ "status": "ready", "draft_id": "…", "recipient": "hola@…", "recipient_kind": "email", "batchable": true, "warnings": [] }`
+
+#### `create_drafts_bulk(p_drafts jsonb)` — bulk draft upload
+Uploads **any number of drafts in one call** (no cap). Each row runs through `create_draft`; a bad row is
+reported and never stops the rest. Row keys (no `p_` prefix): `lead_id`, `body`, `recipient` (required);
+`channel`, `subject`, `language`, `personalisation`.
+```json
+{ "p_drafts": [ { "lead_id": "…", "body": "Hola …", "recipient": "hola@…", "channel": "email", "subject": "Idea" } ] }
+```
+→ `{ "status": "done", "total": 120, "saved": 119, "saved_with_warnings": 40, "errors": 1, "results": [ … ] }`
 
 #### `set_draft_recipient(p_draft_id uuid, p_recipient text)`
 Adds or changes the recipient of a draft that is not yet in a batch (same validation and do-not-contact

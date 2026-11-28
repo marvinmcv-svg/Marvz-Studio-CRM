@@ -3,7 +3,7 @@
 export const AGENT_RPCS: Record<string, { fn: string; does: string }[]> = {
   hunter: [
     { fn: "create_lead", does: "New lead + company + contact; checks do-not-contact and duplicates first" },
-    { fn: "create_leads_bulk", does: "Upload up to 100 leads per call, same checks as create_lead, per-row results" },
+    { fn: "create_leads_bulk", does: "Upload any number of leads per call, same checks as create_lead, per-row results" },
     { fn: "find_duplicate_leads", does: "Preview duplicates before creating" },
     { fn: "update_lead", does: "Edit lead fields + evidence (refreshes last_verified_at)" },
     { fn: "update_company_details", does: "Address, WhatsApp/Telegram, rating, owner… each with source URL + checked date" },
@@ -13,7 +13,8 @@ export const AGENT_RPCS: Record<string, { fn: string; does: string }[]> = {
   ],
   jordan: [
     { fn: "screen_lead", does: "Pass (→ screened) or reject (→ lost) with fit score + notes" },
-    { fn: "create_draft", does: "Draft to an exact recipient; needs Marvin's PASS + verified domain (→ draft ready)" },
+    { fn: "create_draft", does: "Upload a draft to an exact recipient (any agent); saved with warnings until the lead is cleared" },
+    { fn: "create_drafts_bulk", does: "Upload any number of drafts in one call, per-row results" },
     { fn: "set_draft_hold", does: "Hold or release a draft before batching" },
     { fn: "set_draft_recipient", does: "Add the exact recipient to an older draft before batching" },
     { fn: "submit_draft_batch", does: "Send drafts to Letty for batch approval" },
@@ -49,7 +50,7 @@ export const AGENT_RPCS: Record<string, { fn: string; does: string }[]> = {
     { fn: "get_lead_context", does: "Everything about one lead in one call" },
   ],
   marvin: [
-    { fn: "set_manual_check", does: "PASS / FAIL / PENDING — gates drafting and stage moves" },
+    { fn: "set_manual_check", does: "PASS / FAIL / PENDING — gates batching drafts and stage moves" },
     { fn: "clear_lead_link", does: "Unfreeze a duplicate / sister / rename link (decision note)" },
     { fn: "delete_lead", does: "Delete a lead: type its SQ code; full snapshot kept in the log" },
     { fn: "record_approval", does: "Approve or reject outreach batches" },

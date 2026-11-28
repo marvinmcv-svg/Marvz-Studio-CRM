@@ -98,8 +98,8 @@ reset role;
 select tests.login('jordan');
 set role authenticated;
 select tests.expect_error($$select public.screen_lead(current_setting('tests.held')::uuid, true)$$, 'only found/screened');
-select tests.expect_error($$select public.create_draft(current_setting('tests.held')::uuid, 'Hi', 'whatsapp', p_recipient => '+591 70123456')$$,
-                          'lead is held');
+select tests.eq((public.create_draft(current_setting('tests.held')::uuid, 'Hi', 'whatsapp', p_recipient => '+591 70123456'))->>'batchable',
+                'false', 'draft on a held lead is saved but not batchable');
 reset role;
 
 -- ---------------------------------------------------------------------------
@@ -119,8 +119,8 @@ set role authenticated;
 select tests.expect_error($$select public.screen_lead(current_setting('tests.q1')::uuid, true, 80, 'ok')$$, 'xx-never-xx')
   where false;  -- screening itself is not gated on the manual check
 select public.screen_lead(current_setting('tests.q1')::uuid, true, 80, 'Good fit');
-select tests.expect_error($$select public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example')$$,
-                          'manual check is PENDING');
+select tests.eq((public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example'))->>'warnings' like '%manual check is PENDING%',
+                true, 'draft saved with a manual-check warning');
 reset role;
 select tests.login('marvin');
 set role authenticated;
@@ -177,8 +177,8 @@ select tests.login('jordan');
 set role authenticated;
 select tests.expect_error($$select public.screen_lead(current_setting('tests.q2')::uuid, true)$$, 'frozen');
 select tests.expect_error($$select public.submit_draft_batch(array[current_setting('tests.d1')::uuid])$$, 'frozen');
-select tests.expect_error($$select public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example')$$,
-                          'frozen');
+select tests.eq((public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example'))->>'warnings' like '%frozen%',
+                true, 'draft saved with a frozen warning');
 select tests.expect_error($$select public.clear_lead_link(current_setting('tests.q1')::uuid, current_setting('tests.q2')::uuid, 'ok')$$,
                           'Only Marvin');
 reset role;
@@ -205,8 +205,8 @@ select public.set_manual_check(current_setting('tests.q2')::uuid, 'PASS');
 reset role;
 select tests.login('jordan');
 set role authenticated;
-select tests.expect_error($$select public.create_draft(current_setting('tests.q2')::uuid, 'Hi', p_recipient => 'hi@qfgym.example')$$,
-                          'domain_status is UNVERIFIED');
+select tests.eq((public.create_draft(current_setting('tests.q2')::uuid, 'Hi', p_recipient => 'hi@qfgym.example'))->>'warnings' like '%domain_status is UNVERIFIED%',
+                true, 'draft saved with an UNVERIFIED-domain warning');
 select tests.eq((select count(*) > 0 from public.leads where domain_status = 'UNVERIFIED'), true,
                 '#7 domain_status is a plain filterable column');
 reset role;
@@ -277,7 +277,8 @@ select tests.expect_error($$select public.set_draft_recipient(current_setting('t
 reset role;
 select tests.login('hunter');
 set role authenticated;
-select tests.expect_error($$select public.set_draft_recipient(current_setting('tests.old_draft')::uuid, 'a@b.example')$$, 'not allowed');
+select tests.eq((public.set_draft_recipient(current_setting('tests.old_draft')::uuid, 'a@b.example'))->>'status', 'updated',
+                'any squad agent can fix a draft recipient');
 reset role;
 
 -- direct table writes on the new tables are refused
