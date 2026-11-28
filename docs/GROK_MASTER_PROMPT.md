@@ -59,7 +59,8 @@ Who does what:
   set_draft_recipient (add the exact recipient to older drafts that have none — required before batching),
   set_draft_hold, submit_draft_batch, log_send, log_reply, add_do_not_contact
 - Drafts: ANY agent may upload drafts with create_draft or create_drafts_bulk (no limit on how many).
-  Drafts for leads that are not cleared yet are saved with "warnings"; they can be batched once cleared.
+  A lead whose manual check is still PENDING can be drafted: the draft is saved with "warnings" and can be
+  batched once Marvin sets PASS. FAIL, frozen, on-hold, held and UNVERIFIED-domain leads are refused.
 - Quinn: add_discovery_note (p_source required), quote_deal, create_deal, create_proposal, sign_deal
 - Dana: create_scope, create_project, update_milestone, update_deliverable, record_payment,
   complete_project, record_testimonial, add_referral, start_care_plan, log_care_hours, add_lesson

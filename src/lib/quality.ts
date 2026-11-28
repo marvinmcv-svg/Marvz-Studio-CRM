@@ -25,6 +25,15 @@ export function outreachBlockers(lead: Lead, frozen: Set<string>): string[] {
   return out;
 }
 
+/**
+ * Reasons a draft cannot even be SAVED for this lead ([] = may save). Mirrors public.draft_save_blockers()
+ * (migration 20261128000012): like outreachBlockers, except a PENDING manual check is allowed and FAIL blocks.
+ * A draft saved under PENDING still cannot be batched, approved or sent until outreachBlockers() is empty.
+ */
+export function draftSaveBlockers(lead: Lead, frozen: Set<string>): string[] {
+  return outreachBlockers(lead, frozen).filter((b) => b !== "Marvin's manual check is PENDING");
+}
+
 export const DOMAIN_LABEL: Record<string, string> = { VERIFIED: "Verified", NSC: "No site (confirmed)", UNVERIFIED: "Unverified" };
 export const PROBLEM_LABEL: Record<string, string> = { outdated: "Outdated site", non_mobile: "Not mobile-friendly", no_site: "No website" };
 

@@ -1,5 +1,5 @@
 -- Open draft uploads (migration 20261128000011): every squad agent can upload drafts,
--- drafts are saved even when the lead is not ready yet (with warnings), bulk has no cap.
+-- drafts are saved while the manual check is PENDING (record only), bulk has no cap.
 \set QUIET off
 set client_min_messages = notice;
 
@@ -7,6 +7,7 @@ select tests.login('hunter');
 set role authenticated;
 select set_config('tests.od_lead',
   (public.create_lead(p_business => 'Open Draft Studio', p_email => 'hola@opendraft.example', p_channel => 'email'))->>'lead_id', false);
+select public.update_lead(current_setting('tests.od_lead')::uuid, '{"domain_status": "NSC"}', 'confirmed no site');
 reset role;
 
 -- Hunter, Quinn and Dana can all upload a draft; the lead is PENDING / UNVERIFIED, so it is saved with warnings.

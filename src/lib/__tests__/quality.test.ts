@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStale, outreachBlockers } from "../quality";
+import { draftSaveBlockers, isStale, outreachBlockers } from "../quality";
 import type { Lead } from "../types";
 
 const base = { id: "a", stage: "screened", on_hold: false, manual_check: "PASS", domain_status: "VERIFIED" } as Lead;
@@ -26,5 +26,18 @@ describe("isStale", () => {
   it("uses the day window", () => {
     expect(isStale({ stage: "found", last_verified_at: "2026-10-01T00:00:00Z" }, 30, now)).toBe(true);
     expect(isStale({ stage: "found", last_verified_at: "2026-11-01T00:00:00Z" }, 30, now)).toBe(false);
+  });
+});
+
+describe("draftSaveBlockers mirrors public.draft_save_blockers()", () => {
+  it("PENDING does not block saving a draft, but still blocks batching", () => {
+    const l = { ...base, manual_check: "PENDING" } as Lead;
+    expect(draftSaveBlockers(l, new Set())).toEqual([]);
+    expect(outreachBlockers(l, new Set())).toHaveLength(1);
+  });
+  it("FAIL, frozen and on hold still block saving", () => {
+    expect(draftSaveBlockers({ ...base, manual_check: "FAIL" } as Lead, new Set())).toHaveLength(1);
+    expect(draftSaveBlockers(base, new Set(["a"]))).toHaveLength(1);
+    expect(draftSaveBlockers({ ...base, on_hold: true } as Lead, new Set())).toHaveLength(1);
   });
 });
