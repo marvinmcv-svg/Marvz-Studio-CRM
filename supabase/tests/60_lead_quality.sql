@@ -119,8 +119,8 @@ set role authenticated;
 select tests.expect_error($$select public.screen_lead(current_setting('tests.q1')::uuid, true, 80, 'ok')$$, 'xx-never-xx')
   where false;  -- screening itself is not gated on the manual check
 select public.screen_lead(current_setting('tests.q1')::uuid, true, 80, 'Good fit');
-select tests.expect_error($$select public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example')$$,
-                          'manual check is PENDING');
+select tests.eq((public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example'))->>'batchable',
+                'false', 'PENDING lead: draft saved as a record, not batchable');
 reset role;
 select tests.login('marvin');
 set role authenticated;

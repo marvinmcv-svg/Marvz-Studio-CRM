@@ -211,7 +211,7 @@ function CheckDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
   const [note, setNote] = useState(lead.manual_check_note ?? "");
   return (
     <Dialog title="Manual check" onClose={onClose}>
-      <p className="mb-3 text-[13px] text-ink-2">Only you can set this. Drafting and moving the lead forward need <b className="text-ink">PASS</b>.</p>
+      <p className="mb-3 text-[13px] text-ink-2">Only you can set this. Batching, approval, sending and moving the lead forward need <b className="text-ink">PASS</b>. Drafts can be saved while PENDING; FAIL blocks drafting.</p>
       <div className="segmented mb-3 w-full" role="radiogroup" aria-label="Manual check result">
         {(["PASS", "FAIL", "PENDING"] as const).map((v) => (
           <button key={v} role="radio" aria-checked={value === v} data-active={value === v} className="segment flex-1 justify-center" onClick={() => setValue(v)}>{v}</button>

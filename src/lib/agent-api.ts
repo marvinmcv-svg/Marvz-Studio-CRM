@@ -13,7 +13,7 @@ export const AGENT_RPCS: Record<string, { fn: string; does: string }[]> = {
   ],
   jordan: [
     { fn: "screen_lead", does: "Pass (→ screened) or reject (→ lost) with fit score + notes" },
-    { fn: "create_draft", does: "Draft to an exact recipient; needs Marvin's PASS + verified domain (→ draft ready)" },
+    { fn: "create_draft", does: "Draft to an exact recipient; PENDING leads save as a record until Marvin's PASS (→ draft ready)" },
     { fn: "set_draft_hold", does: "Hold or release a draft before batching" },
     { fn: "set_draft_recipient", does: "Add the exact recipient to an older draft before batching" },
     { fn: "submit_draft_batch", does: "Send drafts to Letty for batch approval" },
@@ -49,7 +49,8 @@ export const AGENT_RPCS: Record<string, { fn: string; does: string }[]> = {
     { fn: "get_lead_context", does: "Everything about one lead in one call" },
   ],
   marvin: [
-    { fn: "set_manual_check", does: "PASS / FAIL / PENDING — gates drafting and stage moves" },
+    { fn: "set_manual_check", does: "PASS / FAIL / PENDING — gates batching, approval, sending and stage moves; FAIL also blocks drafting" },
+    { fn: "set_manual_check_bulk", does: "Set PASS / FAIL / PENDING on many leads at once; frozen leads are skipped" },
     { fn: "clear_lead_link", does: "Unfreeze a duplicate / sister / rename link (decision note)" },
     { fn: "delete_lead", does: "Delete a lead: type its SQ code; full snapshot kept in the log" },
     { fn: "record_approval", does: "Approve or reject outreach batches" },

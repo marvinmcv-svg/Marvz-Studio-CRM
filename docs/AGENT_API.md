@@ -144,10 +144,13 @@ held ⇄ found → screened → draft_ready → approved → sent → replied �
 
 **Lead quality gates (apply to every agent, admins included):**
 * **Marvin's manual check** (`manual_check`: `PENDING` by default, `PASS`, `FAIL`) — only Marvin sets it.
-  `advance_stage` (except to `lost` / `do_not_contact` / `held`) and `create_draft` require **PASS**.
+  `advance_stage` (except to `lost` / `do_not_contact` / `held`), batching, approval and sending require **PASS**.
+  A **PENDING** lead can still be drafted: the draft is saved as a record (`batchable: false`) and waits
+  for PASS. A **FAIL** lead cannot be drafted.
 * **Domain evidence** — `create_draft` refuses leads whose `domain_status` is `UNVERIFIED`
   (verify it with a proof URL, or mark `NSC` = confirmed no site).
-* **Holds** — a lead or draft `on_hold` can't be drafted or batched until released (`set_lead_hold`, `set_draft_hold`).
+* **Holds and links** — a lead that is `on_hold`, at stage `held`, or frozen by a duplicate/sister link can't be
+  drafted or batched until released (`set_lead_hold`, `set_draft_hold`, Marvin's `clear_lead_link`).
 * **Frozen links** — leads linked as `duplicate` / `sister` / `rename` are frozen (no screening, drafting,
   batching or forward moves) until Marvin clears the link.
 * **Held stage** — parked / unverified leads live at `held`: stored and visible, checked for duplicates,
@@ -383,12 +386,18 @@ Lead must be `found`/`screened`. Pass → `screened`; fail → `lost` (notes bec
 `p_fit_score` is 0–100. → `{ "status": "screened" | "lost", "lead_id": "…" }`
 
 #### `create_draft(p_lead_id uuid, p_body text, p_channel text?, p_subject text?, p_language text = 'es', p_personalisation text?, p_recipient text)`
-Writes a personalised message (status `ready`); moves `found`/`screened` leads to `draft_ready`.
+Jordan (and admins). Saves a personalised message (status `ready`); moves
+`found`/`screened` leads to `draft_ready` when the lead is cleared.
 **`p_recipient` is required**: the exact email, `@handle`, contact-form URL or phone it goes to (shown to
 Marvin at approval and locked once submitted). Refused when the recipient or lead is on the do-not-contact
-list, or when any quality gate fails (held / on hold / frozen / manual check not PASS / domain UNVERIFIED —
-the error lists every reason). Channel defaults to the lead's.
-→ `{ "status": "ready", "draft_id": "…", "recipient": "hola@…", "recipient_kind": "email" }`
+list, or the lead is held / lost / do-not-contact, on hold, frozen, manual check **FAIL**, or domain UNVERIFIED
+(the error lists every reason). If the manual check is still **PENDING** the draft is saved as a record with
+`batchable: false` and a `warnings` entry; it can be batched once Marvin sets PASS. Channel defaults to the lead's.
+→ `{ "status": "ready", "draft_id": "…", "recipient": "hola@…", "recipient_kind": "email", "batchable": true, "warnings": [] }`
+
+#### `set_manual_check_bulk(p_lead_ids uuid[], p_result text, p_note text?)` — Marvin only
+Sets PASS / FAIL / PENDING on many leads in one call. Frozen leads are never changed (`skipped_frozen`).
+→ `{ "status": "done", "updated": 120, "skipped": 2, "not_found": 0, "results": [ { "lead_id": "…", "code": "SQ-7", "status": "updated", "from": "PENDING", "to": "PASS" }, … ] }`
 
 #### `set_draft_recipient(p_draft_id uuid, p_recipient text)`
 Adds or changes the recipient of a draft that is not yet in a batch (same validation and do-not-contact
