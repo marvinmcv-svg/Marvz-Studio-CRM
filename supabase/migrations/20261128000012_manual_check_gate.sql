@@ -44,7 +44,7 @@ create or replace function public.create_draft(
 ) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
-  me text := public.require_agent('hunter', 'jordan', 'quinn', 'dana');
+  me text := public.require_agent('jordan');
   v_lead record; v_id uuid; v_dnc jsonb; v_blockers text[]; v_pending text[]; v_kind text;
   v_recipient text := nullif(trim(coalesce(p_recipient, '')), '');
 begin

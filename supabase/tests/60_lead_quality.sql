@@ -119,8 +119,8 @@ set role authenticated;
 select tests.expect_error($$select public.screen_lead(current_setting('tests.q1')::uuid, true, 80, 'ok')$$, 'xx-never-xx')
   where false;  -- screening itself is not gated on the manual check
 select public.screen_lead(current_setting('tests.q1')::uuid, true, 80, 'Good fit');
-select tests.eq((public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example'))->>'warnings' like '%manual check is PENDING%',
-                true, 'draft saved with a manual-check warning');
+select tests.eq((public.create_draft(current_setting('tests.q1')::uuid, 'Hola', p_recipient => 'hola@qfbakery.example'))->>'batchable',
+                'false', 'PENDING lead: draft saved as a record, not batchable');
 reset role;
 select tests.login('marvin');
 set role authenticated;
@@ -277,8 +277,7 @@ select tests.expect_error($$select public.set_draft_recipient(current_setting('t
 reset role;
 select tests.login('hunter');
 set role authenticated;
-select tests.eq((public.set_draft_recipient(current_setting('tests.old_draft')::uuid, 'a@b.example'))->>'status', 'updated',
-                'any squad agent can fix a draft recipient');
+select tests.expect_error($$select public.set_draft_recipient(current_setting('tests.old_draft')::uuid, 'a@b.example')$$, 'not allowed');
 reset role;
 
 -- direct table writes on the new tables are refused

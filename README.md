@@ -71,7 +71,7 @@ Demo mode has no sign-in, so a **production** build (`next start`, Vercel) refus
    npx supabase link --project-ref <ref>
    npx supabase db push
    ```
-   or by pasting the files, in order, into **SQL Editor**. The fourth file seeds the team and the full price catalogue; the fifth and sixth add the hardening rules; the seventh adds Marvin as an admin; the eighth adds bulk upload; the ninth and tenth add lead quality (held stage, manual check, evidence, holds, linked leads, delete); the eleventh lets every agent upload drafts with no count limits.
+   or by pasting the files, in order, into **SQL Editor**. The fourth file seeds the team and the full price catalogue; the fifth and sixth add the hardening rules; the seventh adds Marvin as an admin; the eighth adds bulk upload; the ninth and tenth add lead quality (held stage, manual check, evidence, holds, linked leads, delete).
 3. Optional demo data: run `supabase/seed.sql` in the SQL editor. Remove it before going live with `supabase/demo_cleanup.sql`, which keeps the team and catalogue.
 4. Check **Database → Publications → supabase_realtime** includes `activity_log`. The migration adds it, which drives live refresh.
 5. **Turn off public sign-ups** (Authentication → Sign In / Providers → *Allow new users to sign up* = off). Strangers who sign up still can't see anything (every policy and RPC requires a squad member, and the tests cover this), but there is no reason to allow it.
@@ -160,7 +160,7 @@ The full per-agent reference, with every function, argument and example payload,
 | Agent | Main functions |
 |---|---|
 | Hunter | `create_lead`, `find_duplicate_leads`, `update_lead` |
-| Jordan | `screen_lead`, `create_draft`, `create_drafts_bulk`, `submit_draft_batch`, `log_send`, `log_reply`, `add_do_not_contact` |
+| Jordan | `screen_lead`, `create_draft`, `submit_draft_batch`, `log_send`, `log_reply`, `add_do_not_contact` |
 | Quinn | `add_discovery_note`, `quote_deal`, `create_deal`, `create_proposal`, `sign_deal` |
 | Dana | `create_scope`, `create_project`, `update_milestone`, `update_deliverable`, `record_payment`, `complete_project`, `record_testimonial`, `add_referral`, `start_care_plan`, `log_care_hours`, `add_lesson` |
 | Top G | `dashboard_metrics`, `update_escalation`, `record_approval`, `advance_stage`, `get_lead_context` |

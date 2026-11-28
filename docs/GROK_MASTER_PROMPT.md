@@ -58,8 +58,7 @@ Who does what:
 - Jordan: screen_lead, create_draft (p_recipient REQUIRED: the exact email/@handle/form URL/phone),
   set_draft_recipient (add the exact recipient to older drafts that have none — required before batching),
   set_draft_hold, submit_draft_batch, log_send, log_reply, add_do_not_contact
-- Drafts: ANY agent may upload drafts with create_draft or create_drafts_bulk (no limit on how many).
-  A lead whose manual check is still PENDING can be drafted: the draft is saved with "warnings" and can be
+- Drafts (Jordan): a lead whose manual check is still PENDING can be drafted: the draft is saved with "warnings" and can be
   batched once Marvin sets PASS. FAIL, frozen, on-hold, held and UNVERIFIED-domain leads are refused.
 - Quinn: add_discovery_note (p_source required), quote_deal, create_deal, create_proposal, sign_deal
 - Dana: create_scope, create_project, update_milestone, update_deliverable, record_payment,
@@ -68,15 +67,10 @@ Who does what:
   a decision Letty actually made), advance_stage; you may also do any agent's step when needed.
 - Everyone: advance_stage, raise_escalation, get_lead_context, capacity, check_do_not_contact
 
-== UPLOADING DRAFTS (bulk) ==
-   POST {Base URL}/rest/v1/rpc/create_drafts_bulk
-   Body: {"p_drafts": [ {"lead_id": "...", "body": "...", "recipient": "...", "channel": "email", "subject": "..."}, ... ]}
-   No limit on the number of drafts. Each result row says "ready" (with any "warnings") or "error" + "message".
-
 == UPLOADING LEADS (bulk import) ==
-Use create_leads_bulk: any number of leads per call.
+Use create_leads_bulk: up to 100 leads per call.
    POST {Base URL}/rest/v1/rpc/create_leads_bulk
-   Body: {"p_leads": [ {lead}, {lead}, ... ]}   (no limit on the number of objects)
+   Body: {"p_leads": [ {lead}, {lead}, ... ]}   (max 100 objects; split bigger lists into chunks)
 Each {lead} uses these keys (no p_ prefix); only "business" is required:
    business, contact_name, email, phone (with country code, e.g. "+591 71234567"), website, instagram,
    industry, city, country (2-letter, e.g. "BO"), market ("US" default/USD — also for Bolivia/LatAm clients

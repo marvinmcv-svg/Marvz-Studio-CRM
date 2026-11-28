@@ -43,10 +43,6 @@ select tests.expect_error($$select public.create_draft(current_setting('tests.g_
 select tests.expect_error($$select public.create_draft(current_setting('tests.g_hold')::uuid, 'Hi', p_recipient => 'hola@gateheld.example')$$, 'on hold');
 select tests.expect_error($$select public.create_draft(current_setting('tests.g_frz')::uuid, 'Hi', p_recipient => 'hola@gatefrozen.example')$$, 'frozen');
 select tests.expect_error($$select public.create_draft(current_setting('tests.g_frz2')::uuid, 'Hi', p_recipient => 'hola@gatesister.example')$$, 'frozen');
-select tests.eq((public.create_drafts_bulk(jsonb_build_array(
-                   jsonb_build_object('lead_id', current_setting('tests.g_pend'), 'body', 'Bulk one', 'recipient', 'hola@gatepending.example'),
-                   jsonb_build_object('lead_id', current_setting('tests.g_fail'), 'body', 'Bulk two', 'recipient', 'hola@gatefailed.example'))))
-                ->>'saved', '1', 'gate: bulk saves the PENDING lead and refuses the FAIL lead');
 
 -- batching a non-PASS lead is refused
 select tests.expect_error($$select public.submit_draft_batch(array[current_setting('tests.g_pend_draft')::uuid])$$, 'manual check is PENDING');
