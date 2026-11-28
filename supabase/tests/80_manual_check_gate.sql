@@ -57,17 +57,8 @@ reset role;
 select tests.login('marvin');
 set role authenticated;
 select public.set_manual_check(current_setting('tests.g_flow')::uuid, 'PENDING', 'Re-check');
-reset role;
-select tests.login('letty');
-set role authenticated;
 select tests.expect_error($$select public.record_approval(current_setting('tests.g_flow_batch')::uuid)$$, 'cannot be approved');
-reset role;
-select tests.login('marvin');
-set role authenticated;
 select public.set_manual_check(current_setting('tests.g_flow')::uuid, 'PASS', 'Re-checked');
-reset role;
-select tests.login('letty');
-set role authenticated;
 select public.record_approval(current_setting('tests.g_flow_batch')::uuid);
 reset role;
 

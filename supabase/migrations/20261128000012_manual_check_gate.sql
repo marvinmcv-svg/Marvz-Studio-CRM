@@ -12,8 +12,8 @@
 --     on hold, stage held / lost / do_not_contact, domain UNVERIFIED,
 --     do-not-contact matches.
 --   * Batching, approval and sending need the lead to be fully cleared
---     (outreach_blockers() empty, so manual check PASS). This is enforced in
---     the guard_draft trigger, so every path (RPC or direct) is covered.
+--     (outreach_blockers() empty, so manual check PASS). Enforced by a new,
+--     separate trigger; guard_draft() itself is not replaced.
 --   * set_manual_check_bulk(p_lead_ids, p_result, p_note): Marvin only,
 --     per-lead results, never touches frozen leads.
 -- No lead data is changed by this migration.
@@ -100,43 +100,14 @@ begin
                             'batchable', cardinality(v_pending) = 0, 'warnings', to_jsonb(v_pending));
 end $$;
 
--- Drafts: the send-side gate lives in the trigger, so batching, approval and
+-- Send-side gate as its OWN trigger, so guard_draft() (approver rules, content
+-- locks) is left exactly as it is in the live database. Batching, approval and
 -- sending all require a fully cleared lead (manual check PASS) on every path.
-create or replace function public.guard_draft() returns trigger
+create or replace function public.guard_draft_manual_check() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare v_batch batch_status; v_block text[];
+declare v_block text[];
 begin
-  if tg_op = 'INSERT' then
-    if new.status not in ('draft', 'ready') or new.batch_id is not null then
-      raise exception 'New drafts start as draft/ready outside any batch (use create_draft, then submit_draft_batch)'
-        using errcode = '42501';
-    end if;
-    if nullif(trim(coalesce(new.recipient, '')), '') is null then
-      raise exception 'Drafts need a recipient (email, @handle, contact-form URL or phone)' using errcode = '23514';
-    end if;
-    return new;
-  end if;
-
-  if old.status in ('in_batch', 'approved', 'sent')
-     and (new.lead_id, new.channel, new.language, new.subject, new.body, new.personalisation, new.recipient)
-         is distinct from (old.lead_id, old.channel, old.language, old.subject, old.body, old.personalisation, old.recipient) then
-    raise exception 'Draft % is %: its content is locked. Write a new draft instead.', old.id, old.status
-      using errcode = '42501';
-  end if;
-  if old.status in ('approved', 'sent') and new.batch_id is distinct from old.batch_id then
-    raise exception 'Draft % is %: it cannot be moved to another batch', old.id, old.status using errcode = '42501';
-  end if;
-
-  if new.status is not distinct from old.status then
-    return new;
-  end if;
-
-  if old.status = 'sent' then
-    raise exception 'Draft % was already sent; sent drafts are final', old.id using errcode = '42501';
-  end if;
-
-  -- NEW: no batch, approval or send unless the lead is fully cleared (manual check PASS etc.)
-  if new.status in ('in_batch', 'approved', 'sent') then
+  if new.status is distinct from old.status and new.status in ('in_batch', 'approved', 'sent') then
     v_block := public.outreach_blockers(new.lead_id);
     if cardinality(v_block) > 0 then
       raise exception 'Draft % cannot be %: %', new.id,
@@ -144,23 +115,14 @@ begin
         array_to_string(v_block, '; ') using errcode = '42501';
     end if;
   end if;
-
-  if new.status = 'approved' and not public.is_admin() then
-    raise exception 'Only Letty (or Top G on her behalf) can approve or reject outreach' using errcode = '42501';
-  end if;
-  if new.status = 'rejected' and not public.is_admin()
-     and coalesce(current_setting('squad.dnc_cleanup', true), '') <> 'on' then
-    raise exception 'Only Letty (or Top G on her behalf) can approve or reject outreach' using errcode = '42501';
-  end if;
-
-  if new.status = 'sent' then
-    select b.status into v_batch from public.approval_batches b where b.id = new.batch_id;
-    if old.status <> 'approved' or v_batch is null or v_batch not in ('approved', 'partially_approved') then
-      raise exception 'Draft % cannot be sent: it is not approved in an approved batch', new.id;
-    end if;
-  end if;
   return new;
 end $$;
+
+drop trigger if exists trg_guard_draft_manual_check on public.outreach_drafts;
+create trigger trg_guard_draft_manual_check
+  before update on public.outreach_drafts
+  for each row execute function public.guard_draft_manual_check();
+revoke execute on function public.guard_draft_manual_check() from public, anon, authenticated;
 
 -- Bulk manual check. Marvin only (same rule as set_manual_check and the
 -- guard_lead_quality trigger). Frozen leads are never changed in bulk.
