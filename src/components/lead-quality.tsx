@@ -186,7 +186,7 @@ export function LeadQualityPanel({
       </section>
 
       {isMarvin && (
-        <section className="border-t border-line px-4 py-4">
+        <section className="order-last border-t border-line px-4 py-4">
           <button className="btn h-9 w-full justify-center border-rose-400/40 text-rose-300 hover:bg-rose-400/10" onClick={() => setDialog("delete")}>
             <Trash2 size={14} /> Delete lead…
           </button>

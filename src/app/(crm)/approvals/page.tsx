@@ -48,7 +48,7 @@ export default async function ApprovalsPage() {
                 {b.decided_at && (
                   <span className="flex items-center gap-1.5 text-[12px] text-ink-3">
                     decided {dateTime(b.decided_at)}
-                    {b.decided_by && <>by <AgentAvatar agent={agent.get(b.decided_by as AgentCode)} withName />{b.decided_by === "top_g" && " for Letty"}</>}
+                    {b.decided_by && <><span>by</span><AgentAvatar agent={agent.get(b.decided_by as AgentCode)} withName />{b.decided_by === "top_g" && " for Letty"}</>}
                   </span>
                 )}
               </div>

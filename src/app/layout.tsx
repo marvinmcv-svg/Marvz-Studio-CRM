@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { themeBootScript } from "@/components/app-chrome";
+import splash from "@/lib/splash.json";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   description: "Marvz Studio internal CRM for Letty, Marvin and the Grokbot agent squad.",
   applicationName: "Squad CRM",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Squad CRM", statusBarStyle: "black-translucent" },
+  // iOS launch screens (light + dark) for every iPhone/iPad size: scripts/gen-pwa-assets.mjs
+  appleWebApp: { capable: true, title: "Squad CRM", statusBarStyle: "black-translucent", startupImage: splash },
   formatDetection: { telephone: false },
   icons: {
     icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],

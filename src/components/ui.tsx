@@ -123,7 +123,7 @@ export function Stat({ label, value, hint, tone, href, icon, spark }: {
       <div className={clsx("mt-1.5 text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums",
         tone === "bad" && "text-rose-300", tone === "warn" && "text-amber-300", tone === "good" && "text-emerald-300")}>{value}</div>
       {hint && <div className="mt-1.5 truncate text-[12px] text-ink-3">{hint}</div>}
-      {spark && spark.length > 1 && <Sparkline values={spark} className="absolute bottom-0 right-0 h-10 w-28 opacity-70" />}
+      {spark && spark.length > 1 && <Sparkline values={spark} className="-mx-4 -mb-3.5 mt-2 block h-7 w-[calc(100%+2rem)] opacity-70" />}
     </div>
   );
   return href ? <Link href={href} className="block">{body}</Link> : body;

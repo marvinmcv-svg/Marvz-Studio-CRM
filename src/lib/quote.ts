@@ -38,8 +38,8 @@ export function quote(input: QuoteInput, cat: Catalogue, rushPercent = 25): Quot
     lines.push({ kind: "package", code: pk.code, name: pk.name, qty: 1, unit: Number(local), monthly: 0, total: Number(local) });
     sub += Number(local); subUsd += Number(pk.price_usd);
     weeks = [pk.weeks_min, pk.weeks_max];
-    if (pk.included_care_months) included.push(`${pk.included_care_months} month(s) ${pk.included_care_plan === "pro" ? "Pro" : "Basic"} Care`);
-    if (pk.ai_usage_months) included.push(`${pk.ai_usage_months} month(s) AI usage`);
+    if (pk.included_care_months) included.push(`${pk.included_care_months} month${pk.included_care_months === 1 ? "" : "s"} ${pk.included_care_plan === "pro" ? "Pro" : "Basic"} Care`);
+    if (pk.ai_usage_months) included.push(`${pk.ai_usage_months} month${pk.ai_usage_months === 1 ? "" : "s"} AI usage`);
   }
   for (const a of input.addons) {
     const ad = cat.addons.find((x) => x.code === a.code);

@@ -268,11 +268,50 @@ body {
   }
 }
 
-/* Installed app (standalone): no rubber-band background flash */
+/* Touch devices: controls behave like native ones — no text selection or
+   long-press callout on buttons and nav, and a quick press-down response */
+@media (pointer: coarse) {
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .segment,
+  nav a {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .btn:active,
+  .btn-primary:active,
+  .btn-ghost:active,
+  nav a:active {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+}
+
+/* Installed app (standalone): no rubber-band background flash, no link previews */
 @media (display-mode: standalone) {
   html {
     overscroll-behavior-y: none;
   }
+  a {
+    -webkit-touch-callout: none;
+  }
+}
+
+/* Bottom sheets and prompts slide up like iOS sheets */
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.sheet-in {
+  animation: sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -43,7 +43,7 @@ export function PipelineFilters({ filters }: { filters: FilterDef[] }) {
         {filters.map((f) => (
           <select key={f.key} value={params.get(f.key) ?? ""} onChange={(e) => set(f.key, e.target.value || null)}
             aria-label={f.label}
-            className={clsx("input h-7 w-auto max-w-[170px] shrink-0 rounded-[7px] pr-7 text-[12.5px]",
+            className={clsx("input field-sizing-content h-7 w-auto min-w-0 max-w-[190px] shrink-0 rounded-[7px] pl-2.5 pr-6 text-[12.5px]",
               params.get(f.key) ? "border-accent/60 bg-accent/10 text-accent-2" : "border-dashed bg-transparent text-ink-2")}>
             <option value="">{f.any}</option>
             {f.values.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

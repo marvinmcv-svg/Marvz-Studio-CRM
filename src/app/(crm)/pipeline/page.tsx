@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Board, type BoardCard, type BoardColumn } from "@/components/board";
@@ -50,8 +49,8 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   const filters = [
     { key: "quality", any: "Any readiness", label: "Readiness", values: QUALITY_FILTERS.map((f) => ({ value: f.value, label: f.label })) },
     { key: "stage", any: "Any stage", label: "Stage", values: ALL_STAGES.map((s) => ({ value: s.key, label: s.label })) },
-    { key: "domain", any: "Any domain status", label: "Domain status", values: Object.entries(DOMAIN_LABEL).map(([value, label]) => ({ value, label })) },
-    { key: "problem", any: "Any website problem", label: "Website problem", values: Object.entries(PROBLEM_LABEL).map(([value, label]) => ({ value, label })) },
+    { key: "domain", any: "Any domain", label: "Domain status", values: Object.entries(DOMAIN_LABEL).map(([value, label]) => ({ value, label })) },
+    { key: "problem", any: "Any site problem", label: "Website problem", values: Object.entries(PROBLEM_LABEL).map(([value, label]) => ({ value, label })) },
     { key: "industry", any: "Any industry", label: "Industry", values: [...new Set(t.leads.map((l) => l.industry).filter(Boolean) as string[])].sort().map((v) => ({ value: v, label: v })) },
     { key: "service", any: "Any service", label: "Service", values: [...new Set(t.leads.flatMap((l) => l.service_interest))].sort().map((v) => ({ value: v, label: serviceName.get(v) ?? titleCase(v) })) },
     { key: "market", any: "Any market", label: "Market", values: [...new Set(t.leads.map((l) => l.market_code).filter(Boolean) as string[])].sort().map((v) => ({ value: v, label: v })) },
@@ -101,7 +100,6 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
           {view === "board" && exitCount > 0 && (
             <Link href={{ query: { ...sp, exits: showExits ? undefined : "1" } }} className="btn-ghost">{showExits ? "Hide" : "Show"} lost / DNC ({exitCount})</Link>
           )}
-          <Link href="/leads/new" className="btn-primary"><Plus size={14} /> New lead</Link>
         </>} />
       <Suspense><PipelineFilters filters={filters} /></Suspense>
 

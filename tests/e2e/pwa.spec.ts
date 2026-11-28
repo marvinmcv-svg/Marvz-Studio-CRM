@@ -35,7 +35,13 @@ test.describe("installable app (PWA)", () => {
   test("service worker installs, and offline shows the offline screen", async ({ page, context }, info) => {
     test.skip(info.project.name !== "desktop-light" && info.project.name !== "iphone-light", "runs once per form factor");
     await page.goto("/");
-    await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.active, null, { timeout: 15_000 });
+    // wait until the worker is fully activated (an async waitForFunction predicate would
+    // return a Promise, which counts as truthy at once, and the reload would race the install)
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      const sw = reg.active!;
+      if (sw.state !== "activated") await new Promise((r) => sw.addEventListener("statechange", () => sw.state === "activated" && r(null)));
+    });
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10_000 });
 
@@ -45,5 +51,71 @@ test.describe("installable app (PWA)", () => {
     await context.setOffline(false);
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.locator("main h1")).toHaveText(/Pipeline/);
+  });
+
+  test("iOS launch screens: light and dark for every device, each image the right size", async ({ page, request }) => {
+    await page.goto("/");
+    const links = await page.locator('link[rel="apple-touch-startup-image"]').evaluateAll((els) =>
+      els.map((e) => ({ href: e.getAttribute("href")!, media: e.getAttribute("media")! })));
+    expect(links.length).toBeGreaterThanOrEqual(40);
+    expect(links.filter((l) => l.media.includes("prefers-color-scheme: dark")).length).toBe(links.length / 2);
+    // the current iPhone 16/17 Pro and iPad Pro M4 sizes are covered
+    for (const m of ["(device-width: 402px) and (device-height: 874px)", "(device-width: 440px) and (device-height: 956px)", "(device-width: 1032px) and (device-height: 1376px)"]) {
+      expect(links.some((l) => l.media.includes(m)), m).toBeTruthy();
+    }
+    for (const l of links) {
+      const r = await request.get(l.href);
+      expect(r.ok(), l.href).toBeTruthy();
+      const buf = await r.body();
+      const [w, h] = [buf.readUInt32BE(16), buf.readUInt32BE(20)]; // PNG IHDR
+      const m = l.media.match(/device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)/)!;
+      expect([w, h], l.href).toEqual([Number(m[1]) * Number(m[3]), Number(m[2]) * Number(m[3])]);
+    }
+  });
+
+  test("manifest has store screenshots and opens in the existing window", async ({ request }) => {
+    const m = await (await request.get("/manifest.webmanifest")).json();
+    expect(m.launch_handler.client_mode).toContain("navigate-existing");
+    expect(m.screenshots.map((s: { form_factor: string }) => s.form_factor)).toEqual(expect.arrayContaining(["wide", "narrow"]));
+    for (const s of m.screenshots) {
+      const buf = await (await request.get(s.src)).body();
+      expect(`${buf.readUInt32BE(16)}x${buf.readUInt32BE(20)}`, s.src).toBe(s.sizes);
+    }
+  });
+});
+
+test.describe("install prompt", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("iPhone: offers the app, shows the Safari steps, and 'Not now' keeps it away", async ({ page }, info) => {
+    test.skip(info.project.name !== "iphone-light", "iPhone Safari only");
+    await page.goto("/");
+    const card = page.getByRole("dialog", { name: "Install Squad CRM" });
+    await expect(card).toBeVisible({ timeout: 6000 });
+    await expect(card).toContainText("Get the Squad CRM app");
+    await card.getByRole("button", { name: "Install" }).click();
+    const steps = page.getByRole("dialog", { name: "Install Squad CRM" });
+    await expect(steps).toContainText("Add to Home Screen");
+    await steps.getByRole("button", { name: "Close" }).click();
+    await expect(steps).toBeHidden();
+
+    await page.reload();
+    await page.waitForTimeout(3500);
+    await expect(page.getByText("Get the Squad CRM app")).toBeHidden();
+  });
+
+  test("'Not now' hides the card", async ({ page }, info) => {
+    test.skip(info.project.name !== "iphone-dark", "iPhone Safari only");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Not now" }).click({ timeout: 6000 });
+    await expect(page.getByText("Get the Squad CRM app")).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem("squad-install-dismissed"))).toBeTruthy();
+  });
+
+  test("desktop never shows the card", async ({ page }, info) => {
+    test.skip(!info.project.name.startsWith("desktop"), "desktop only");
+    await page.goto("/");
+    await page.waitForTimeout(3500);
+    await expect(page.getByText("Get the Squad CRM app")).toBeHidden();
   });
 });

@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { TrendingUp } from "lucide-react";
 import { PageHeader, Stat } from "@/components/ui";
 import { getTables } from "@/lib/data";
@@ -12,11 +13,12 @@ function Bars({ rows, format }: { rows: { label: string; value: number; hint?: s
     <div className="flex h-[180px] items-end gap-2 px-4 pb-2 pt-6" role="img" aria-label="Bar chart">
       {rows.map((r) => (
         <div key={r.label} className="group relative flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-          <span className="pointer-events-none absolute -top-5 whitespace-nowrap rounded bg-panel-3 px-1.5 py-0.5 text-[11px] tabular-nums text-ink opacity-0 transition-opacity group-hover:opacity-100">
-            {format(r.value)}{r.hint && ` · ${r.hint}`}
+          <span className={clsx("whitespace-nowrap text-[11px] tabular-nums", r.value ? "font-medium text-ink-2" : "text-ink-3/60")}
+            title={r.hint}>
+            {r.value ? format(r.value) : "–"}
           </span>
-          <span className="w-full max-w-[44px] rounded-t-[4px] bg-accent/75 transition-colors group-hover:bg-accent"
-            style={{ height: `${r.value ? Math.max(2, (r.value / max) * 100) : 0}%` }} />
+          <span className={clsx("w-full max-w-[44px] rounded-t-[4px] transition-colors", r.value ? "bg-accent/75 group-hover:bg-accent" : "bg-line")}
+            style={{ height: r.value ? `${Math.max(2, (r.value / max) * 78)}%` : "2px" }} />
           <span className="text-[11px] text-ink-3">{r.label}</span>
         </div>
       ))}

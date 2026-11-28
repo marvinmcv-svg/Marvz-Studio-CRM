@@ -21,7 +21,7 @@ export default async function TeamPage() {
               <div className="flex items-start gap-3 p-4">
                 <AgentAvatar agent={a} size={36} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2"><span className="font-semibold">{a.name}</span><Chip tone={a.kind === "human" ? "amber" : "accent"}>{a.kind === "human" ? "Human · owner" : "AI agent"}</Chip></div>
+                  <div className="flex items-center gap-2"><span className="font-semibold">{a.name}</span><Chip tone={a.kind === "human" ? "amber" : "accent"}>{a.kind === "human" ? (a.code === "letty" ? "Human · owner" : "Human · admin") : "AI agent"}</Chip></div>
                   <div className="text-[12px] text-ink-3">{a.title} · <code>{a.code}</code></div>
                   <p className="mt-1.5 text-ink-2">{a.description}</p>
                 </div>
