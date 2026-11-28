@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isLive } from "@/lib/supabase/env";
 import { getAuthState } from "@/lib/data";
@@ -16,9 +17,12 @@ async function signIn(formData: FormData) {
   redirect("/");
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; reason?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; reason?: string; code?: string }> }) {
   if (!isLive) redirect("/");
-  const { error } = await searchParams;
+  const { error, code } = await searchParams;
+  // A reset email whose redirect URL isn't allow-listed in Supabase lands on the Site URL
+  // and the proxy forwards it here: finish the reset instead of dropping the code.
+  if (code) redirect(`/auth/callback?code=${encodeURIComponent(code)}`);
   const state = await getAuthState();
   if (state === "member") redirect("/");
   if (state === "not_linked") {
@@ -88,7 +92,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
           <label className="label" htmlFor="email">Email</label>
           <input id="email" name="email" type="email" required autoComplete="email" autoCapitalize="none" className="input mb-4 h-10" placeholder="name@studio.com" />
-          <label className="label" htmlFor="password">Password</label>
+          <div className="flex items-baseline justify-between">
+            <label className="label" htmlFor="password">Password</label>
+            <Link href="/login/forgot" className="text-[12px] text-ink-3 hover:text-ink-2">Forgot password?</Link>
+          </div>
           <input id="password" name="password" type="password" required autoComplete="current-password" className="input mb-5 h-10" placeholder="Password" />
           {error && <p role="alert" className="mb-4 rounded-[8px] border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-300">{error}</p>}
           <button className="btn-primary h-10 w-full justify-center text-[14px]">Sign in</button>
