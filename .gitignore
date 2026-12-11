@@ -11,3 +11,6 @@ supabase/.branches
 .secrets/
 test-results/
 playwright-report/
+/dist/
+.vinext/
+.cloudflare/
