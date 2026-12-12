@@ -9,3 +9,5 @@
 - App: Cloudflare Workers via vinext, worker `marvz-studio-crm`, configured in `cloudflare.config.ts`. Build with `npm run build:vinext`.
 - Database: Supabase project `squad-crm` (ref `uqxxzamsousoshuillmd`). Apply migrations with the Supabase MCP `apply_migration`.
 - The build needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, in `.env.production.local` (gitignored). Both are public values: the URL and the publishable key.
+- Live URL: https://marvz-studio-crm.marvinmcv.workers.dev
+- Deploys run on Cloudflare Workers Builds, connected to this GitHub repo. Every push to `claude/intelligent-ptolemy-y7zmwf` builds and deploys automatically: build `npm run build:vinext`, deploy `npx cf deploy --force`, build trigger `64d58d8c-25e6-429a-8ad8-0297b6755bc6`. The Supabase URL and publishable key are set as build variables on that trigger. To deploy, push. Use the Cloudflare MCP to inspect builds and logs.
