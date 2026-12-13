@@ -7,12 +7,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit",
+    "lint": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:db": "bash scripts/test-db.sh",
     "test:smoke": "node scripts/smoke.mjs",
     "setup-agents": "node scripts/setup-agents.mjs",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -25,17 +29,26 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vinext/cloudflare": "^1.5.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.1.0",
     "postcss": "^8.5.33",
+    "react-server-dom-webpack": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vinext": "^1.4.8",
+    "vite": "^8.3.0",
+    "vitest": "^4.0.18"
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "type": "module"
 }
